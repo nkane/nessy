@@ -2,6 +2,8 @@ module github.com/nkane/nessy
 
 go 1.26.2
 
+toolchain go1.27.5
+
 require (
 	github.com/hajimehoshi/ebiten/v2 v2.9.9
 	github.com/nkane/chippy v1.12.0
