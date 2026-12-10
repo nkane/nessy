@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
   pull_request:
+  # Weekly run on main so an idle repo can't hide toolchain drift (#111).
+  schedule:
+    - cron: '0 12 * * 1'
 
 permissions:
   contents: read
@@ -32,7 +35,7 @@ jobs:
       - name: Set up Go
         uses: actions/setup-go@v6
         with:
-          go-version: 'stable'
+          go-version-file: go.mod
           cache: true
 
       - name: go mod download
@@ -61,7 +64,7 @@ jobs:
       - name: Set up Go
         uses: actions/setup-go@v6
         with:
-          go-version: 'stable'
+          go-version-file: go.mod
           cache: true
 
       - name: Install Ebiten dev-libs (Linux)
@@ -80,7 +83,7 @@ jobs:
       - name: Set up Go
         uses: actions/setup-go@v6
         with:
-          go-version: 'stable'
+          go-version-file: go.mod
           cache: true
 
       - name: golangci-lint
@@ -99,7 +102,7 @@ jobs:
       - name: Set up Go
         uses: actions/setup-go@v6
         with:
-          go-version: 'stable'
+          go-version-file: go.mod
           cache: true
 
       # Cache the downloaded test ROMs across runs so the suite doesn't
@@ -132,7 +135,7 @@ jobs:
       - name: Set up Go
         uses: actions/setup-go@v6
         with:
-          go-version: 'stable'
+          go-version-file: go.mod
           cache: true
 
       - name: Render input-echo smoke GIF
@@ -161,7 +164,7 @@ jobs:
       - name: Set up Go
         uses: actions/setup-go@v6
         with:
-          go-version: 'stable'
+          go-version-file: go.mod
           cache: true
 
       - name: Build nessy.wasm
@@ -185,7 +188,7 @@ jobs:
       - name: Set up Go
         uses: actions/setup-go@v6
         with:
-          go-version: 'stable'
+          go-version-file: go.mod
           cache: true
 
       - name: Install govulncheck
@@ -207,7 +210,7 @@ jobs:
       - name: Set up Go
         uses: actions/setup-go@v6
         with:
-          go-version: 'stable'
+          go-version-file: go.mod
           cache: true
 
       - name: Run perf gate (#11)

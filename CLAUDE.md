@@ -96,6 +96,16 @@ test/             — recorder smoke tests
 docs/             — install / debugging / mapper compat
 ```
 
+## Go toolchain in CI
+
+CI and release both install Go from `go.mod` (`go-version-file: go.mod`;
+`setup-go` uses the `toolchain` directive, falling back to `go`). Never
+float CI to `go-version: 'stable'`: golangci-lint is pinned in `ci.yml`
+and can't read a newer Go's export data, so a floating Go breaks lint on
+unrelated PRs (#109/#110/#111). Bump the `toolchain` line and the
+golangci-lint `version` **together, in one PR**. `ci.yml` also runs weekly
+on a `schedule` so drift shows up even when the repo is idle.
+
 ## Build tag
 
 `cmd/nessy*` files use `//go:build nessy`. This was a chippy-monorepo
