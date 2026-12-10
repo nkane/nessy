@@ -67,6 +67,12 @@ Every PR ships with the documentation changes its diff implies. Update
   The in-progress release's ADR (e.g. `0009-v1.0.0.md`) is `Accepted` +
   editable until its tag lands.
 
+**Blog.** Every piece of work also gets an article on the blog
+(`nkane/nkane.github.io`, Astro — `src/content/posts/YYYY-MM-DD-slug.md`
+with `title` / `pubDate` / `tags` frontmatter; future-dated posts don't
+render). Ship it as a separate PR in that repo, in the long-form
+retrospective style of the existing nessy / chippy posts.
+
 ## Module structure
 
 ```
@@ -240,7 +246,7 @@ The sprite pattern DATA is still fetched in one batch (rendering reads it
 next scanline regardless); only the A12 emission dot matters here. Fully
 spreading the 8 sprite slots across 257-320 is unnecessary for this test.
 
-### #20 — dmc_dma_during_read4: ROOT-CAUSED + FIXED (staged behind a chippy release)
+### #20 — dmc_dma_during_read4: ROOT-CAUSED + FIXED (shipped in chippy v1.8.0)
 
 `dma_2007_read.nes` has NO `$6000` shell and no zero-page result byte. It
 spins in per-sub-test calibration loops (e.g. PRG `$E06D-$E076`: countdown
@@ -285,11 +291,10 @@ halt-poll-point bug.
   the terminal window (validated cycle-for-cycle against MesenCE);
   frame-cap exhaustion = still spinning = fail.
 
-**Status: PASSES against local chippy `main` + #497.** Staged behind a
-**temporary `go.mod` replace → `/Users/nkane/dev/chippy`** (the `idle()`
-fix is unreleased). To finish: merge chippy #497 → chippy release (v1.8.0)
-→ drop the `replace`, bump `require` to the tag. The accuracy row is
-already green; no knownFail.
+**Status: DONE.** chippy #497 shipped in **chippy v1.8.0**; the temporary
+`go.mod` replace was dropped and `require` bumped to the tag (nessy #95).
+`go.mod` has no `replace` — keep it that way on `main`. The accuracy row
+is green; no knownFail.
 
 ## Accuracy harness
 
@@ -356,20 +361,23 @@ DAC — see the `emitSample` comment.
 
 ## v1.0 release epic
 
-[#13](https://github.com/nkane/nessy/issues/13) tracks the v1.0 work
-across these sub-issues:
+[#13](https://github.com/nkane/nessy/issues/13) tracks the v1.0 work.
+All code is merged to `main` and recorded in
+[ADR 0009](docs/adr/0009-v1.0.0.md); the `v1.0.0` tag is gated ONLY on
+#7 (manual headliner playtest) + #8 (the two stable-release secrets).
 
-| # | Title |
-|---|---|
-| #4 | complete the accuracy ROM suite (sprite_hit, sprite_overflow, dmc_dma, mmc3_test, ppu_open_bus, oam_stress) |
-| #5 | non-linear DAC mixer |
-| #6 | MMC5 mapper |
-| #7 | headliner playtest pass |
-| #8 | release pipeline — cosign + homebrew + AUR |
-| #9 | docs — install, debugging, mapper compat matrix |
-| #10 | WASM playground UX |
-| #11 | perfgate — sustained 60 fps on Intel-class CPUs |
-| #12 | sprite-0 hit + sprite overflow accuracy |
+| # | Title | Status |
+|---|---|---|
+| #14 | CI foundation — test/lint/build matrix + accuracy + perfgate + wasm | closed |
+| #4 | complete the accuracy ROM suite (sprite_hit, sprite_overflow, dmc_dma, mmc3_test, ppu_open_bus, oam_stress) | closed |
+| #5 | non-linear DAC mixer (property tests, not `apu_mixer`) | closed |
+| #6 | MMC5 mapper | closed |
+| #7 | headliner playtest pass | **open — gate** |
+| #8 | release pipeline — cosign + homebrew + AUR | **open — gate** (needs secrets + stable tag) |
+| #9 | docs — install, debugging, mapper compat matrix | closed |
+| #10 | WASM playground UX | closed |
+| #11 | perfgate — sustained 60 fps on Intel-class CPUs | closed |
+| #12 | sprite-0 hit + sprite overflow accuracy | closed |
 
 Rolling trackers (carried over from chippy):
 - #1 nesdev test ROM suite integration
@@ -378,7 +386,8 @@ Rolling trackers (carried over from chippy):
 
 ## Chippy library dependency
 
-`go.mod` pins `github.com/nkane/chippy v1.5.0` (or later). Bumping the
+`go.mod` pins `github.com/nkane/chippy v1.12.0` (v1.8.0 minimum — the
+#20 `idle()` DMA-halt fix). Bumping the
 chippy version pulls in new CPU core fixes; the public packages used:
 
 - `chippy/cpu` — the 6502 / 2A03 implementation, `cpu.Variant{NMOS, NES,
